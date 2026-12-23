@@ -12,22 +12,27 @@ Leaf variants
   L_over_R  the reciprocal, an earlier implementation
 
 Spread variants
-  apical  apical tree only, the manuscript's stated definition
-  whole   whole dendritic tree, the current definition
+  apical  apical tree only, reported in the manuscript as a sensitivity check
+  whole   whole dendritic tree, the definition used in the manuscript
 
 A key question for interpretation: how much of each variant's class separation
 comes from neuron size rather than shape? L/R and R both scale with the total
 leaf count, and extrastriate cells have more leaves than V1/V2 cells, so those
 variants can separate the classes partly by encoding size.
 """
+import matplotlib
+matplotlib.use("Agg")
 import numpy as np
 import pandas as pd
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 
+# _common puts the repository root on sys.path, so it has to be imported before
+# config and neurotopo when this script is run from the repository root.
+from _common import RUN, load_classes, ward_clusters
+
 import config
 import neurotopo.descriptors as D
 import neurotopo.utils as utl
-from _common import RUN, load_classes, ward_clusters
 
 OUT = RUN / "plots" / "descriptor_variants"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -61,20 +66,22 @@ def leaf_profile(neuron, mode):
 
 
 def spread_profile(neuron, scope):
-    """Spread step function over the apical tree or the whole dendritic tree."""
-    original = neuron["swc_df"]
-    if scope == "whole":
+    """Spread step function over the apical tree or the whole dendritic tree.
+
+    ``calculate_spread_descriptor`` measures the whole dendritic tree (soma,
+    basal and apical nodes). The apical-only variant is obtained by removing
+    the basal nodes before the call, so that the hull and the path length are
+    taken over soma + apical nodes only. A reconstruction that carries no
+    apical label has no apical-only Spread and returns None.
+    """
+    if scope == "apical":
+        frame = neuron["swc_df"]
+        if not (frame["Type"] == D.APICAL_TYPE).any():
+            return None
         neuron = dict(neuron)
-        neuron["swc_df"] = original
-        # Temporarily accept every dendritic type by relabelling basal as apical.
-        frame = original.copy()
-        frame.loc[frame["Type"] == 3, "Type"] = D.APICAL_TYPE
-        neuron["swc_df"] = frame
-    try:
-        # Returns (spread_index, volume, path); only the index is the descriptor.
-        return D.calculate_spread_descriptor(neuron)[0]
-    except D.NoApicalDendriteError:
-        return None
+        neuron["swc_df"] = frame[frame["Type"] != D.BASAL_TYPE].copy()
+    # Returns (spread_index, volume, path); only the index is the descriptor.
+    return D.calculate_spread_descriptor(neuron)[0]
 
 
 def distance_matrix(profiles, names):
@@ -108,23 +115,31 @@ def main():
         variants[f"Leaf[{mode}]"] = {n: leaf_profile(neurons[n], mode) for n in names}
     for scope in ("apical", "whole"):
         profiles = {n: spread_profile(neurons[n], scope) for n in names}
-        if all(p is not None for p in profiles.values()):
-            variants[f"Spread[{scope}]"] = profiles
+        # The apical-only variant is undefined for reconstructions without an
+        # apical label; it is evaluated on the neurons that have one.
+        variants[f"Spread[{scope}]"] = {n: p for n, p in profiles.items()
+                                        if p is not None}
 
+    class_of = dict(zip(names, classes))
+    leaves_of = dict(zip(names, leaf_totals))
     rows = []
     for label, profiles in variants.items():
-        matrix = distance_matrix(profiles, names)
+        members = [n for n in names if n in profiles]
+        member_classes = np.array([class_of[n] for n in members])
+        member_leaves = np.array([leaves_of[n] for n in members])
+        matrix = distance_matrix(profiles, members)
         predicted = ward_clusters(matrix, 2)
         values = np.asarray(matrix, dtype=float)
-        off = values[np.triu_indices(len(names), 1)]
+        off = values[np.triu_indices(len(members), 1)]
         # How much of the geometry simply tracks neuron size?
-        size_gap = np.abs(leaf_totals[:, None] - leaf_totals[None, :])
+        size_gap = np.abs(member_leaves[:, None] - member_leaves[None, :])
         size_corr = pd.Series(off).corr(
-            pd.Series(size_gap[np.triu_indices(len(names), 1)]), method="spearman")
+            pd.Series(size_gap[np.triu_indices(len(members), 1)]), method="spearman")
         rows.append({
             "variant": label,
-            "ARI": adjusted_rand_score(classes, predicted),
-            "silhouette": silhouette_score(values, classes, metric="precomputed"),
+            "n_neurons": len(members),
+            "ARI": adjusted_rand_score(member_classes, predicted),
+            "silhouette": silhouette_score(values, member_classes, metric="precomputed"),
             "mean_distance": off.mean(),
             "rho_with_leaf_count_difference": abs(size_corr),
         })

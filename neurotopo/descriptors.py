@@ -854,7 +854,7 @@ def calculate_spread_descriptor(neuron_data):
     #
     # Restricting the hull to the apical subtree was considered as a way to limit
     # the influence of outlying basal nodes, but it is not supported: the
-    # apical-only variant separates the cortical tiers less well while being no
+    # apical-only variant separates the cortical groups less well while being no
     # less dependent on neuron size, and it would measure Spread on a different
     # subtree from the one all other descriptors use. It also leaves the
     # descriptor undefined for reconstructions carrying no apical label, of which
@@ -963,6 +963,11 @@ def calculate_spread_descriptor(neuron_data):
 
 
 
+# Title size of the per-neuron step-function plots. Figures 2 and 3 are built
+# from these plots and set a larger value (analysis/supporting/make_figures_2_3.py).
+STEP_PLOT_TITLE_FONTSIZE = 16
+
+
 def plot_step_function_leaf(descriptor_name, neuron_name, neuron_class, step_data,
                        bifurcation_radii=None, termination_radii=None, primary_branch_radii=None, jump_locations=None):
 
@@ -1016,7 +1021,7 @@ def plot_step_function_leaf(descriptor_name, neuron_name, neuron_class, step_dat
     plt.yticks(fontsize=tick_fontsize)
     plt.ylim(bottom=0)
 
-    plt.title(f'{descriptor_name.capitalize()} for {neuron_name}', fontsize=label_fontsize)
+    plt.title(f'{descriptor_name.capitalize()} for {neuron_name}', fontsize=STEP_PLOT_TITLE_FONTSIZE)
     # plt.legend(fontsize=14)
     # plt.legend(fontsize=14, loc='lower right')
 

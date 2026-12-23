@@ -1,13 +1,12 @@
 """Convert the L-Measure Total table into per-object averages.
 
-Checks whether the use of
-these variables does not overweight/underweight certain aspects of the
-morphology."
+Checks whether using these variables gives too much or too little weight to
+certain aspects of the morphology.
 
 data/Briggs/lmeasure_data.csv stores L-Measure *Total* (sum) values. For any
 quantity measured per compartment, per branch or per bifurcation, the total is
 that quantity's mean multiplied by the number of objects, so the column becomes a
-proxy for neuron size. In the submitted table 16 of 43 variables correlate with
+proxy for neuron size. In the exported table 16 of 43 variables correlate with
 N_branch at |Spearman rho| > 0.9, which means branch count is effectively
 weighted sixteen times over in the z-scored Euclidean clustering.
 

@@ -1,12 +1,10 @@
-"""Generate Figure 4 replacement: per-neuron median box plots.
+"""Generate Figure 5: per-neuron median box plots.
 
-The original histogram figure pooled all step-function values from all nodes
-of all neurons, treating each node-level value as an independent observation.
-PMLS neurons have ~1.7x more nodes than V1/V2 neurons, so despite having fewer
-neurons they contributed 29% more histogram observations, skewing the figure.
+Pooling the step-function values of all nodes would treat each node as an
+independent observation and give neurons with more nodes more weight.
 
-This script instead computes one summary per neuron (the median of its
-step-function values) and plots box plots. Each box therefore represents
+This script therefore computes one summary per neuron (the median of its
+step-function values) and plots box plots. Each box represents
 exactly one observation per neuron: 67 for V1/V2 and 50 for PMLS/PLLS/21a.
 """
 import pickle
@@ -22,8 +20,10 @@ import pandas as pd
 from scipy.stats import mannwhitneyu
 from statsmodels.stats.multitest import multipletests
 
-REPO = Path(__file__).resolve().parents[2]
-RUN  = REPO / "figures" / "Briggs_7desc_20260820"
+# Same run as every other supporting script: figures/results by default, or the
+# run named by NEUROTOPO_RUN.
+from _common import RUN
+
 OUT  = RUN / "plots" / "figure4_replacement"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -169,7 +169,7 @@ for i in range(n_desc, len(axes)):
     axes[i].set_visible(False)
 
 fig.suptitle(
-    "Per-neuron median Sholl descriptor values by cortical tier\n"
+    "Per-neuron median Sholl descriptor values, V1/V2 and extrastriate areas\n"
     "(one observation per neuron; n = 67 V1/V2, 50 PMLS/PLLS/21a)",
     fontsize=18, y=1.02
 )

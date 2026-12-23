@@ -1,0 +1,10 @@
+representation,contrast,n,R2,pseudo_F,p,dispersion_F,dispersion_p
+"descriptors, detection-weighted",V1/V2 vs pooled extrastriate,117,0.247904957826264,37.90620673103,0.0001,30.884562880827154,0.0001
+"descriptors, detection-weighted","four groups (V1/V2, PMLS, PLLS, 21a)",117,0.26868939831581595,13.83903635462358,0.0001,10.990476236540355,0.0002
+"descriptors, detection-weighted",three extrastriate areas,50,0.039994641469319414,0.9790300295484955,0.4333,0.4832765397794609,0.6431
+"descriptors, equal weights",V1/V2 vs pooled extrastriate,117,0.2386962958669925,36.056666840948836,0.0001,29.261151615526586,0.0001
+"descriptors, equal weights","four groups (V1/V2, PMLS, PLLS, 21a)",117,0.259912921826915,13.228245266733582,0.0001,10.396829324066054,0.0001
+"descriptors, equal weights",three extrastriate areas,50,0.04092263407922593,1.0027156671959774,0.409,0.47754576903733026,0.6463
+standard morphometrics (40 variables),V1/V2 vs pooled extrastriate,117,0.2157242611324798,31.63210182436332,0.0001,26.09805673691167,0.0001
+standard morphometrics (40 variables),"four groups (V1/V2, PMLS, PLLS, 21a)",117,0.25310483815352425,12.764328994822232,0.0001,7.934047797380294,0.0004
+standard morphometrics (40 variables),three extrastriate areas,50,0.07861351481514162,2.0050409115618613,0.0137,1.1625432172082037,0.3267

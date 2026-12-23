@@ -1,5 +1,5 @@
-"""Standalone, non-manuscript variant of Figure 7: colored by individual
-mid-level area (PMLS / PLLS / 21a) instead of the pooled mid-level class.
+"""Panels of Figure 7: colored by individual extrastriate area
+(PMLS / PLLS / 21a) instead of the pooled extrastriate group.
 
 Produces both representations (topological descriptors and standard
 morphometrics), each as a PCA/PCoA scatter and a dendrogram with an
@@ -10,8 +10,12 @@ Area is inferred from the SWC filename (neurotopo.area_labels.infer_area_label),
 the same method already used elsewhere in this repo for area-level analyses
 (e.g. run_variance_partition.py's area PERMANOVA).
 
-Output goes to figures/results/plots/area_colored_review/ and is NOT referenced
-by any manuscript figure or copied into the manuscript repo.
+All four panels are drawn at the same size (PANEL_SIZE) and with the same font
+sizes, so that stitch_area_colored_figure7.py scales them all by one factor and
+the text is the same size in every panel.
+
+Output goes to figures/results/plots/area_colored_review/; the stitched
+composite is Figure 7 of the manuscript.
 """
 import sys
 from pathlib import Path
@@ -44,6 +48,13 @@ AREA_COLOUR = {
     "21A": "#984ea3",
 }
 AREA_ORDER = ("V1/V2", "PMLS", "PLLS", "21A")
+DISPLAY = {"21A": "21a"}
+
+PANEL_SIZE = (6.5, 6.0)  # inches, every panel
+TITLE_FS = 13
+LABEL_FS = 14
+TICK_FS = 12
+LEGEND_FS = 11
 
 
 def area_of(name, cls):
@@ -53,15 +64,16 @@ def area_of(name, cls):
     return label if label in ("PMLS", "PLLS", "21A") else "Unknown"
 
 
-def pca_scatter(coords, areas, binary_labels, variance, title, filename):
-    fig, ax = plt.subplots(figsize=(6.5, 6.0))
+def pca_scatter(coords, areas, binary_labels, variance, title, filename,
+                axis_name="PC"):
+    fig, ax = plt.subplots(figsize=PANEL_SIZE)
     for area in AREA_ORDER:
         sel = (areas == area).to_numpy()
         if sel.sum() == 0:
             continue
         ax.scatter(coords[sel, 0], coords[sel, 1], s=30, alpha=0.85,
                    c=AREA_COLOUR[area], edgecolors="white", linewidths=0.4,
-                   label=f"{area} (n={sel.sum()})")
+                   label=f"{DISPLAY.get(area, area)} (n={sel.sum()})")
 
     model = LogisticRegression(max_iter=5000).fit(coords, binary_labels)
     pad_x = 0.05 * np.ptp(coords[:, 0])
@@ -72,10 +84,11 @@ def pca_scatter(coords, areas, binary_labels, variance, title, filename):
     zz = model.decision_function(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
     ax.contour(gx, gy, zz, levels=[0], colors="k", linestyles="--", linewidths=1.2)
 
-    ax.set_xlabel(f"PC1 ({variance[0] * 100:.1f}%)")
-    ax.set_ylabel(f"PC2 ({variance[1] * 100:.1f}%)")
-    ax.set_title(title, fontsize=10)
-    ax.legend(frameon=False, fontsize=9, loc="best")
+    ax.set_xlabel(f"{axis_name}1 ({variance[0] * 100:.1f}%)", fontsize=LABEL_FS)
+    ax.set_ylabel(f"{axis_name}2 ({variance[1] * 100:.1f}%)", fontsize=LABEL_FS)
+    ax.tick_params(labelsize=TICK_FS)
+    ax.set_title(title, fontsize=TITLE_FS)
+    ax.legend(frameon=False, fontsize=LEGEND_FS - 1, loc="best")
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(OUT / filename, dpi=300)
@@ -95,11 +108,12 @@ def dendrogram_with_area_bar(condensed, index, areas, title, filename, swap_root
         Z[-1, 0], Z[-1, 1] = Z[-1, 1], Z[-1, 0]
 
     fig, (ax_dendro, ax_bar) = plt.subplots(
-        2, 1, figsize=(16, 6.5), gridspec_kw={"height_ratios": [10, 1]})
+        2, 1, figsize=PANEL_SIZE, gridspec_kw={"height_ratios": [12, 1]})
     dd = dendrogram(Z, no_labels=True, ax=ax_dendro,
                     color_threshold=0, above_threshold_color="#4477aa")
     ax_dendro.set_xticks([])
-    ax_dendro.set_ylabel("Distance")
+    ax_dendro.set_ylabel("Distance", fontsize=LABEL_FS)
+    ax_dendro.tick_params(labelsize=TICK_FS)
     ax_dendro.spines[["top", "right", "bottom"]].set_visible(False)
     dendro_xlim = ax_dendro.get_xlim()
 
@@ -115,10 +129,11 @@ def dendrogram_with_area_bar(condensed, index, areas, title, filename, swap_root
         spine.set_visible(True)
 
     handles = [plt.Rectangle((0, 0), 1, 1, color=AREA_COLOUR[a]) for a in AREA_ORDER]
-    fig.legend(handles, ["V1/V2", "PMLS", "PLLS", "21a"], loc="upper right",
-              ncol=4, frameon=False, fontsize=10, bbox_to_anchor=(0.98, 0.98))
-    fig.suptitle(title, fontsize=11)
-    fig.subplots_adjust(top=0.88, hspace=0.05)
+    ax_dendro.legend(handles, ["V1/V2", "PMLS", "PLLS", "21a"], loc="upper right",
+                     ncol=2, frameon=False, fontsize=LEGEND_FS)
+    ax_dendro.set_title(title, fontsize=TITLE_FS)
+    fig.tight_layout()
+    fig.subplots_adjust(hspace=0.04)
     fig.savefig(OUT / filename, dpi=300)
     plt.close(fig)
 
@@ -149,7 +164,7 @@ def main():
 
     pca_scatter(desc_coords, areas, binary_labels, desc_variance,
                "Topological descriptors, colored by individual area",
-               "descriptor_pca_by_area.png")
+               "descriptor_pca_by_area.png", axis_name="PCo")
 
     desc_condensed = squareform(np.asarray(combined, dtype=float), checks=False)
     dendrogram_with_area_bar(desc_condensed, index, areas,
@@ -178,18 +193,13 @@ def main():
                "Standard morphometrics, colored by individual area",
                "morphometric_pca_by_area.png")
 
-    # Dendrogram panel (C): matches the notebook's morphometric-dendrogram
-    # cell exactly -- to_per_object, THEN drop_constant_and_low_variance_columns
-    # (40 -> 38 variables), THEN StandardScaler. This is a different feature
-    # set from the PCA panel above; that inconsistency already exists in the
-    # manuscript-generating pipeline (PCA and dendrogram were written by
-    # different scripts) and is reproduced here deliberately, not introduced.
-    features_filtered = utl.drop_constant_and_low_variance_columns(features)
-    scaled_dendro = StandardScaler().fit_transform(features_filtered)
+    # Dendrogram panel (C): the same 40 standardised variables as the PCA
+    # panel, the clustering metrics and the cluster-composition table.
+    scaled_dendro = StandardScaler().fit_transform(features)
     morph_condensed = pdist(scaled_dendro, metric="euclidean")
     dendrogram_with_area_bar(morph_condensed, index, areas,
                              "Morphometric dendrogram, colored bar by individual area",
-                             "morphometric_dendrogram_by_area.png", swap_root=True)
+                             "morphometric_dendrogram_by_area.png")
 
     print(f"\nWritten to {OUT}")
 

@@ -1,0 +1,7 @@
+representation,axes_retained,contrast,R2,pseudo_F,p
+morphometrics,9,V1/V2 vs pooled extrastriate,0.2598120800321318,40.365950858792985,0.0001
+morphometrics,9,four groups,0.2968362614678408,15.900752417393482,0.0001
+morphometrics,9,three extrastriate areas,0.07960824647949395,2.032605990994928,0.0264
+descriptors,7,V1/V2 vs pooled extrastriate,0.26143733310942113,40.70784329535807,0.0001
+descriptors,7,four groups,0.28225230611548235,14.812313046679597,0.0001
+descriptors,7,three extrastriate areas,0.03949471258679972,0.9662890542637093,0.4449

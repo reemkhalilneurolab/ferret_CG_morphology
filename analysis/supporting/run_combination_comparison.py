@@ -10,12 +10,24 @@ Method B: exhaustive grid search over the simplex, from [25] section 4.2 and
     internal distance, where internal is the sum over classes of the largest
     within-class distance and external is the smallest between-class distance.
 
-Both are run on the corrected descriptor matrices (apical-only Spread, Leaf as
-R/L, unrounded L1) over the 115-neuron pyramidal cohort. Results are reported
-with and without descriptor-scale normalisation, since the six descriptors carry
-different physical units.
+Both are run on the descriptor distance matrices of the run being analysed
+(figures/results by default: seven descriptors, 117 neurons). Results are
+reported with and without descriptor-scale normalisation, since the descriptors
+carry different physical units.
 
 Usage:  python run_combination_comparison.py [grid_resolution]
+
+The grid has C(resolution + d - 1, d - 1) weight vectors for d descriptors, and
+the permutation test searches the whole grid again for each of its 999
+permutations, for each of the two normalisations. With seven descriptors:
+
+    resolution   weight vectors   run time
+        10             8,008      about 6 minutes (measured)
+        20           230,230      about 3 hours (extrapolated)
+        50        32,468,436      weeks (extrapolated)
+
+The default is therefore 10. The earlier default of 50 was set when the
+analysis had fewer descriptors and cannot finish with seven.
 """
 import sys
 from itertools import combinations_with_replacement
@@ -29,7 +41,7 @@ from sklearn.metrics import (adjusted_rand_score, normalized_mutual_info_score,
 
 from _common import PLOTS, load_classes, load_matrices, normalise, ward_clusters
 
-RESOLUTION = int(sys.argv[1]) if len(sys.argv) > 1 else 50
+RESOLUTION = int(sys.argv[1]) if len(sys.argv) > 1 else 10
 N_PERM = 999
 RNG = np.random.default_rng(20260820)
 

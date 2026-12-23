@@ -1,0 +1,21 @@
+representation,scope,k,cluster_sizes,single_neuron_clusters,area_by_cluster_p_extrastriate
+descriptors,all 117 neurons,2,86 31,0,0.6515
+descriptors,all 117 neurons,3,68 31 18,0,0.7153
+descriptors,all 117 neurons,4,68 26 18 5,0,0.664
+descriptors,all 117 neurons,5,50 26 18 18 5,0,0.6772
+descriptors,all 117 neurons,6,50 26 18 17 5 1,1,0.4161
+descriptors,50 extrastriate neurons alone,2,29 21,0,1.0
+descriptors,50 extrastriate neurons alone,3,22 21 7,0,1.0
+descriptors,50 extrastriate neurons alone,4,22 20 7 1,1,0.6489
+descriptors,50 extrastriate neurons alone,5,22 20 6 1 1,2,0.7057
+descriptors,50 extrastriate neurons alone,6,20 12 10 6 1 1,2,0.8257
+morphometrics,all 117 neurons,2,87 30,0,0.1903
+morphometrics,all 117 neurons,3,67 30 20,0,0.2053
+morphometrics,all 117 neurons,4,67 28 20 2,0,0.1614
+morphometrics,all 117 neurons,5,49 28 20 18 2,0,0.1568
+morphometrics,all 117 neurons,6,49 20 18 15 13 2,0,0.299
+morphometrics,50 extrastriate neurons alone,2,30 20,0,0.1876
+morphometrics,50 extrastriate neurons alone,3,28 20 2,0,0.1336
+morphometrics,50 extrastriate neurons alone,4,20 15 13 2,0,0.2837
+morphometrics,50 extrastriate neurons alone,5,20 15 9 4 2,0,0.4162
+morphometrics,50 extrastriate neurons alone,6,20 14 9 4 2 1,1,0.3897

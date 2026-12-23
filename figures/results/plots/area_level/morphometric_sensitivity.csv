@@ -1,0 +1,4 @@
+variable_set,n_variables,group_R2,group_F,group_p,three_areas_R2,three_areas_F,three_areas_p,group_LDA_balanced_accuracy,group_LDA_p,three_areas_LDA_balanced_accuracy,three_areas_LDA_p,extrastriate_in_V1V2_cluster,V1V2_outside_V1V2_cluster
+all 40 variables,40,0.2157242611324798,31.63210182436332,0.0001,0.07861351481514162,2.0050409115618613,0.0138,0.99,0.001,0.5733333333333334,0.001,20,0
+24 variables not derived from the radius field,24,0.280409003207658,44.81300559988308,0.0001,0.060527393612972546,1.5140342999196317,0.1212,0.994,0.001,0.44333333333333336,0.062,21,0
+"19 variables, also without orientation- and sampling-dependent ones",19,0.30171280959884367,49.68868623228516,0.0001,0.053540238312532455,1.3293704088394032,0.2015,0.99,0.001,0.45666666666666667,0.041,5,2

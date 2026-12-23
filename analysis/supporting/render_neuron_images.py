@@ -7,6 +7,7 @@ import matplotlib
 matplotlib.use("Agg")
 warnings.filterwarnings("ignore")
 
+import _common  # noqa: F401  (puts the repository root on sys.path)
 import config
 
 config.PLOT_STEP_FUNCTION = False

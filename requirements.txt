@@ -1,4 +1,3 @@
-# Versions pinned to those used for the analyses reported in the manuscript
 # Versions the published results were produced with (Python 3.12.3, Windows 11).
 numpy==1.26.4
 pandas==2.2.3
@@ -9,3 +8,15 @@ seaborn==0.13.2
 networkx==3.4.2
 plotly==6.2.0
 statsmodels==0.14.4
+
+# Imported by the pipeline modules (neurotopo/distances.py,
+# analysis/data_analysis.py, analysis/detection.py). They do not enter any
+# number reported in the paper, but the modules cannot be imported without them.
+umap-learn==0.5.12
+kmapper==2.1.0
+python-louvain==0.16
+hdbscan==0.8.44
+metric-learn==0.7.0
+
+# Used only by analysis/supporting/stitch_area_colored_figure7.py.
+pillow>=10

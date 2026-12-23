@@ -1,29 +1,24 @@
-"""Between-tier versus within-tier morphological variance.
+"""Morphological variance between and within the two cortical groups.
 
-The question this analysis answers is whether
-intra-regional or inter-regional variation in cortico-geniculate neuronal
-morphology is greater." He then asks why the six subtypes of Adusei et al. were
-not recovered.
+Is morphological variation greater between V1/V2 and extrastriate cortex or among
+the extrastriate areas? The question matters for the comparison with Adusei et
+al. (2021), who partitioned the variance among 50 extrastriate neurons only. The
+present cohort pools 117 neurons from two groups, which adds a between-group
+axis. If that component is large, the first split of the pooled dendrogram
+captures it, and substructure within the extrastriate group appears at deeper
+cuts.
 
-Those are different questions, and the second rests on a category error. Adusei
-et al. partitioned variance among 50 extrastriate neurons only, so every
-component of that variance was within-tier. The present study pools 117 neurons
-across two tiers, which adds a between-tier axis to the variance being
-partitioned. If the between-tier component is large, the first split of the
-pooled dendrogram must capture it, and within-tier substructure necessarily
-appears at deeper cuts. Failing to see six clusters at the top level of a pooled
-dendrogram is therefore not a failure to replicate.
-
-This script quantifies the two components by distance-based PERMANOVA on the
-combined descriptor distance matrix, and shows that within-extrastriate
-substructure is still present in the present data once the between-tier axis is
-removed.
+This script quantifies the two components by distance-based PERMANOVA and shows
+the substructure among the extrastriate neurons clustered on their own. Two
+matrices are used; the values quoted in the paper are those of the matrix the
+clustering uses (permanova_variance_partition_clustering_matrix.csv).
 """
 import numpy as np
 import pandas as pd
 from sklearn.metrics import adjusted_rand_score
 
-from _common import (PICKLES, PLOTS, load_classes, load_matrices, normalise,
+from _common import (PICKLES, PLOTS, combine, load_classes,
+                     load_detection_weights, load_matrices, normalise,
                      ward_clusters)
 
 OUT = PLOTS / "variance_partition"
@@ -125,6 +120,43 @@ pooled = pd.Series(ward_clusters(combined, 2), index=index)
 print("\nPooled k=2 assignment of the same 50 extrastriate neurons:")
 print(pd.crosstab(pooled.loc[extra].rename("pooled_cluster"),
                   area_extra.rename("area")).to_string())
+
+# ------------------------------------------------- the clustering matrix itself
+# Everything above uses the plain sum of the raw descriptor distance matrices,
+# in which Energy and Spread supply about 97% of the distance. The clustering
+# reported in the paper uses a different matrix: each descriptor matrix is
+# rescaled to unit mean and the detection-weighted sum is taken
+# (pickles/combined_detection_weighted_matrix.pkl). The same two contrasts on
+# that matrix are reported here and written to a separate file, so the two can
+# be compared directly. A separate generator keeps the permutations above, and
+# therefore the values in permanova_variance_partition.csv, unchanged.
+RNG = np.random.default_rng(20260819)
+clustering_matrix = combine(matrices, names, "mean", load_detection_weights())
+stored = pd.read_pickle(PICKLES / "combined_detection_weighted_matrix.pkl")
+assert np.allclose(clustering_matrix.values,
+                   stored.loc[index, index].values, rtol=1e-8), \
+    "recomputed combined matrix does not match the stored pipeline output"
+
+r2c, fc, pc = permanova(clustering_matrix, tier)
+r2ce, fce, pce = permanova(clustering_matrix.loc[extra, extra],
+                           area[tier == "PMLS-PLLS"])
+on_clustering_matrix = pd.DataFrame([
+    {"contrast": "between tier (V1/V2 vs extrastriate)", "n": len(index),
+     "groups": 2, "R2": r2c, "pseudo_F": fc, "p_perm": pc},
+    {"contrast": "among areas within extrastriate (PMLS/PLLS/21A)",
+     "n": len(extra), "groups": 3, "R2": r2ce, "pseudo_F": fce, "p_perm": pce},
+])
+on_clustering_matrix.to_csv(
+    OUT / "permanova_variance_partition_clustering_matrix.csv", index=False)
+print("\nSame two contrasts on the detection-weighted sum of unit-mean-rescaled")
+print("descriptor matrices (the matrix the clustering uses):")
+print(on_clustering_matrix.to_string(index=False,
+                                     float_format=lambda v: f"{v:.4f}"))
+print(f"\nBetween-tier variance is {r2c / r2ce:.1f}x the among-area variance "
+      f"on this matrix.")
+sizes = np.bincount(ward_clusters(clustering_matrix.loc[extra, extra], 6))[1:]
+print("Cluster sizes of the 50 extrastriate neurons at k=6 on this matrix: "
+      f"{sorted(sizes.tolist(), reverse=True)}")
 
 agreement = adjusted_rand_score(ward_clusters(sub, 6), pooled.loc[extra])
 print(f"\nARI between the within-tier six-cluster solution and the pooled "

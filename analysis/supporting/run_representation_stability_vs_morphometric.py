@@ -2,8 +2,8 @@
 
 Clustering indices computed on the full 117-neuron sample do not indicate how
 stable a representation is under a different sample composition. This script
-implements the method Table 1 describes: across 400 replicates, 80% of the
-neurons (94 of 117) are sampled without replacement, clustering is recomputed
+implements the resampling row of Table 4: across 400 replicates, 80% of the
+neurons (93 of 117) are sampled without replacement, clustering is recomputed
 on each subset, and the Adjusted Rand Index against the anatomical labels of
 the sampled neurons is recorded, for both the combined descriptor
 representation and the standard morphometric (L-Measure) representation.
@@ -12,19 +12,12 @@ Sampling is without replacement rather than bootstrap resampling, because a
 duplicated neuron would have zero distance to itself and would be joined
 automatically by the linkage algorithm.
 
-An earlier draft of Table 1 reported mean ARI 0.495 (SD 0.126) for descriptors
-and 0.491 (SD 0.191) for morphometric (or, before the per-object correction,
-0.378 (SD 0.127)). No script producing those exact values could be located
-anywhere in this repository, including its full commit history, or elsewhere
-on the machine this analysis was prepared on.
-
-This script (fixed seed, so its output is deterministic and reproducible) is
-the current source of the numbers reported in the manuscript: descriptors
-mean ARI 0.482 (SD 0.129, 5th pct 0.328), morphometric mean ARI 0.528 (SD
-0.192, 5th pct 0.316). The manuscript's claim was revised to match: the
-morphometric representation can reach a higher point estimate on a favourable
-subsample, but the topological representation is more consistent (lower SD,
-comparable 5th percentile) across different neuron compositions.
+The seed is fixed, so the output is deterministic. It is the source of the
+resampling row of Table 4: descriptors mean ARI 0.482 (SD 0.129, 5th percentile
+0.328), morphometric mean ARI 0.546 (SD 0.219, 5th percentile 0.293). The
+morphometric representation can reach a higher value on a favourable subsample,
+while the topological representation is more consistent across different neuron
+compositions.
 """
 import numpy as np
 import pandas as pd
@@ -58,7 +51,9 @@ lm["Filename"] = (lm["Filename"].str.replace(r"\.swc$", "", regex=True)
 lm = lm.set_index("Filename")
 numeric = lm.select_dtypes(include=["number"])
 numeric = to_per_object(numeric)
-numeric = utl.drop_constant_and_low_variance_columns(numeric)
+# All 40 variables, the set used for the clustering metrics, the PCA panel and
+# the cluster-composition table, so that every morphometric result in the paper
+# is computed on one feature set.
 numeric = numeric.loc[[n for n in combined.index if n in numeric.index]]
 
 scaled = pd.DataFrame(StandardScaler().fit_transform(numeric),
@@ -100,7 +95,5 @@ print(f"{N_REPLICATES} replicates, {SAMPLE_FRACTION:.0%} of {len(shared_index)} 
       f"neurons ({sample_size}), sampled without replacement, Ward k=2")
 print(summary.to_string(float_format=lambda v: f"{v:.4f}"))
 print()
-print("Table 1 in the paper now reports: descriptors 0.482 (SD 0.129), "
-      "morphometric 0.528 (SD 0.192),")
-print("5th percentile 0.328 vs 0.316. The values above should match exactly, "
-      "since this script (fixed seed) is their source.")
+print("These values are the source of the resampling row of the clustering-"
+      "performance table in the paper.")

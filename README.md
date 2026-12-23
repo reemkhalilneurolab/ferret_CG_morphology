@@ -1,7 +1,7 @@
 # Morphology of ferret corticogeniculate neurons
 
 Code, data and reconstructions for a comparison of corticogeniculate (CG) neuron
-morphology between lower-order visual cortex (V1, V2) and mid-level extrastriate
+morphology between lower-order visual cortex (V1, V2) and extrastriate
 cortex (PMLS, PLLS, area 21a) in the ferret, using topological Sholl descriptors.
 
 Everything needed to reproduce the analysis is in this repository: the 117 SWC
@@ -19,6 +19,8 @@ config.py                    all analysis settings
 reproduce_paper.py           the pipeline, in three stages
 notebooks/
     reproduce_figures.ipynb  walkthrough: data -> descriptors -> figures
+    manuscript_figures_and_tables.ipynb
+                             one cell per manuscript figure and table
 neurotopo/
     neuron_processor.py      reads and standardises SWC files
     descriptors.py           the seven descriptors
@@ -37,8 +39,26 @@ figures/results/             step functions, distance matrices and result
                              tables behind the published figures
 ```
 
-Every figure is computed from the data, by `reproduce_paper.py` or by the
-notebook. None is stored as an image.
+Every figure except Figure 1 is drawn from the data by a script in
+`analysis/supporting/`. Figure 1 is a schematic adapted from published sources
+and is not part of this repository.
+
+## Reproducing the figures of the paper
+
+From the repository root, after installing the requirements (on Windows set
+`PYTHONIOENCODING=utf-8` first, see "Running it"):
+
+| Figure | Command | Output in `figures/results/plots/` |
+|---|---|---|
+| 2, 3 | `python analysis/supporting/make_figures_2_3.py` | `manuscript_figures/Figure2.png`, `Figure3.png` |
+| 4 | `python analysis/supporting/make_figure_4.py` | `manuscript_figures/Figure4.png` |
+| 5 | `python analysis/supporting/make_figure4_boxplots.py` | `figure4_replacement/rev_Figure4_descriptor_boxplots.png` |
+| 6, 8 | `python analysis/supporting/make_area_level_figures.py` | `area_level/area_comparison.png`, `area_level/principal_axes.png` |
+| 7 | `python analysis/supporting/make_area_colored_figure7.py`, then `python analysis/supporting/stitch_area_colored_figure7.py` | `area_colored_review/Figure7_by_area_stitched.png` |
+
+The tables these scripts read are included. To recompute them, run
+`make_manuscript_figures.py` (the neuron selection for Figure 4) and
+`run_area_level_analysis.py` (Figures 6 and 8, about 6 minutes).
 
 ## Requirements
 
@@ -47,6 +67,12 @@ Python 3.9 or newer.
 ```bash
 pip install -r requirements.txt
 ```
+
+`requirements.txt` pins the versions the published results were produced with.
+Besides the core scientific stack it lists `umap-learn`, `kmapper`,
+`python-louvain`, `hdbscan` and `metric-learn`: the pipeline modules import
+them, so they must be installed, although none of them enters a number reported
+in the paper.
 
 This runs on a normal laptop. There is no cluster or cloud dependency: the
 whole cohort is 117 neurons, and the distance matrices are 117 x 117.
@@ -105,11 +131,9 @@ without recomputing descriptors.
 
 `notebooks/manuscript_figures_and_tables.ipynb` is the short version: one
 markdown header and one live code cell per manuscript figure and table, no
-walkthrough or verification narrative. The two figures that are external
-graphics rather than code output (Figure 1, a schematic adapted from published
-sources, and Figure 6, a Canva-made summary infographic) are loaded and
-displayed as images instead of regenerated; every other figure and table is
-computed in the cell that shows it.
+walkthrough or verification narrative. Figure 1 is an external schematic and is
+not included. The notebook versions of Figures 2 to 5 show the same data with a
+simpler layout; the scripts listed above draw the published versions.
 
 ```bash
 pip install jupyter
@@ -120,7 +144,8 @@ jupyter notebook notebooks/manuscript_figures_and_tables.ipynb
 ## Supporting analyses
 
 `analysis/supporting/` holds the analyses reported alongside the main result.
-Each is a standalone script run from the repository root, for example:
+Each is a standalone script run from the repository root (on Windows, set
+`PYTHONIOENCODING=utf-8` first, as above), for example:
 
 ```bash
 python analysis/supporting/run_variance_partition.py
@@ -128,7 +153,10 @@ python analysis/supporting/run_variance_partition.py
 
 | Script | What it reports |
 |---|---|
-| `run_variance_partition.py` | PERMANOVA: variance explained by cortical tier vs by area |
+| `run_variance_partition.py` | PERMANOVA: variance between the two cortical groups vs among the extrastriate areas |
+| `run_area_level_analysis.py` | V1/V2, PMLS, PLLS and area 21a as four groups: PERMANOVA, dispersion, pairwise and per-descriptor tests, discriminant analysis, PCA and PCoA |
+| `run_morphometric_sensitivity.py` | morphometric tests repeated without the tracing-dependent variables |
+| `run_boundary_distance.py` | distance of each neuron from the boundary drawn in the PCoA panel |
 | `run_representation_stability.py` | subsampling stability of the two representations |
 | `run_cluster_number_selection.py` | silhouette across cluster numbers |
 | `run_normalisation_comparison.py` | effect of rescaling descriptor distance matrices |
@@ -138,7 +166,29 @@ python analysis/supporting/run_variance_partition.py
 | `run_lmeasure_correction.py` | per-object vs total L-Measure variables |
 | `run_descriptor_variant_comparison.py` | sensitivity to descriptor definitions |
 | `run_exclusion_sensitivity.py` | sensitivity to the excluded reconstruction |
-| `make_manuscript_figures.py` | regenerates the published figure panels |
+| `run_representation_stability_vs_morphometric.py` | subsampling stability, descriptors vs morphometrics (the values in the paper) |
+| `run_detection_weighting_variants.py` | alternative detection-weighting schemes |
+| `build_lmeasure_percell.py` | per-object L-Measure table used by `run_six_cluster_comparison.py` |
+| `run_six_cluster_comparison.py` | six-cluster solution of the 50 extrastriate neurons (run `build_lmeasure_percell.py` first) |
+| `make_manuscript_figures.py` | regenerates the PCoA/PCA panels and selects the representative neurons |
+| `make_figures_2_3.py` | Figures 2 and 3 |
+| `make_figure_4.py` | Figure 4 |
+| `make_figure4_boxplots.py` | per-neuron median box plots (Figure 5) |
+| `make_area_level_figures.py` | Figures 6 and 8 |
+| `make_area_colored_figure7.py`, `stitch_area_colored_figure7.py` | the four area-coloured panels of Figure 7 and their composite |
+| `render_neuron_images.py` | every reconstruction with a calibrated scale bar |
+| `split_spread_by_area.py` | sorts Spread step-function figures by area (needs a from-scratch run, see below) |
+
+`run_variance_partition.py` reports the PERMANOVA twice: on the plain sum of
+the descriptor distance matrices (`permanova_variance_partition.csv`) and on the
+detection-weighted sum of unit-mean-rescaled matrices, which is the matrix the
+clustering uses (`permanova_variance_partition_clustering_matrix.csv`). The
+paper quotes the second.
+
+`split_spread_by_area.py` works on the per-neuron step-function figures, which
+are not shipped. They are written by a from-scratch run (see "Reproducing from
+scratch" above) with `PLOT_STEP_FUNCTION = True`; run the script with the same
+`NEUROTOPO_RUN` name.
 
 These read from `figures/results/`, which is included. To
 point them at your own run instead, set `NEUROTOPO_RUN`.
@@ -150,7 +200,7 @@ point them at your own run instead, set `NEUROTOPO_RUN`.
 | Group | n | Areas | Source |
 |---|---|---|---|
 | Lower-order | 67 | V1, V2 | Hasse et al. 2018 |
-| Mid-level | 50 | PMLS, PLLS, area 21a | Adusei et al. 2021 |
+| Extrastriate | 50 | PMLS, PLLS, area 21a | Adusei et al. 2021 |
 
 The archive does not separate V1 from V2; both are labelled as visual cortex
 (Brodmann areas 17 and 18), so they are analysed as one lower-order group.
@@ -175,7 +225,7 @@ pipeline on a different set of reconstructions:
 2. In `config.py`, set `PROJECT_NAME = '<your_project_name>'`. If you have an
    L-Measure CSV for the conventional-morphometrics comparison, it is expected
    at `data/<your_project_name>/lmeasure_data.csv`.
-3. Clear or replace `EXCLUDED_NEURONS` — the one entry shipped there
+3. Clear or replace `EXCLUDED_NEURONS`: the one entry shipped there
    (`S2A_2_3_28_b8_v1_L2_3_s1_N4_LH`) is specific to this cohort.
 4. Run with a fresh run name so your output never collides with the shipped
    `figures/results/`:
@@ -192,12 +242,12 @@ only difference is pointing `PROJECT_NAME` at your own data instead of
 
 In `config.py`:
 
-- `REMOVE_TYPES = ['axon']` — the descriptors characterise the dendritic tree.
-- `NORMALIZE_DESCRIPTOR_RADII = True` — each neuron's radial coordinate is
+- `REMOVE_TYPES = ['axon']`: the descriptors characterise the dendritic tree.
+- `NORMALIZE_DESCRIPTOR_RADII = True`: each neuron's radial coordinate is
   divided by its own maximum distance from the soma, so descriptors compare
   shape rather than size.
-- `DISTANCE_METRIC = 'l1'` — the L1 distance between step functions.
-- `NORMALIZE_DESCRIPTOR_DISTANCES = True` — rescales each descriptor distance
+- `DISTANCE_METRIC = 'l1'`: the L1 distance between step functions.
+- `NORMALIZE_DESCRIPTOR_DISTANCES = True`: rescales each descriptor distance
   matrix to unit mean before combining. The descriptors carry different
   physical units and their mean pairwise distances span about four orders of
   magnitude, so an unnormalised sum is governed by whichever descriptor has the

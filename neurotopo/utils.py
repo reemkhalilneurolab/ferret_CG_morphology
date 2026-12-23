@@ -784,7 +784,8 @@ def plot_graph_3d_with_plotly(G, title, file_name):
     
 
 
-def plot_swc(swc_df, neuron_name, class_name, save_path, filter_type=None):
+def plot_swc(swc_df, neuron_name, class_name, save_path, filter_type=None,
+             title_fontsize=12, scalebar_fontsize=9):
     """
     Plot and save a 2D XY projection of neuron morphology with soma, bifurcations, and terminations marked.
 
@@ -843,7 +844,7 @@ def plot_swc(swc_df, neuron_name, class_name, save_path, filter_type=None):
     plt.scatter(terminations['X'], terminations['Y'], color='green', s=NODE_MARKER,
                 label='Termination', edgecolors='white', linewidths=0.4, zorder=4)
 
-    plt.title(f"2D SWC Projection: {neuron_name}", fontsize=12)
+    plt.title(f"2D SWC Projection: {neuron_name}", fontsize=title_fontsize)
     axes = plt.gca()
     # 'box' rather than the default 'datalim' keeps the aspect ratio true to the
     # micrometre scale while leaving the axis limits under our control, so the
@@ -866,7 +867,7 @@ def plot_swc(swc_df, neuron_name, class_name, save_path, filter_type=None):
         axes.plot([x0, x0 + BAR_UM], [y0, y0], color='black', linewidth=3,
                   solid_capstyle='butt', zorder=10)
         axes.text(x0 + BAR_UM / 2.0, y0 - 0.10 * gap, f'{BAR_UM:.0f} µm',
-                  ha='center', va='top', fontsize=9, zorder=10)
+                  ha='center', va='top', fontsize=scalebar_fontsize, zorder=10)
     plt.axis('off')
     plt.tight_layout()
     

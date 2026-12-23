@@ -1,9 +1,8 @@
 """Cluster-number selection and candidate-representation cross-tabs.
 
-Asks whether reducing the six subtypes to two is simply a
-difference in the threshold for determining what constitutes a separate cluster?"
-The submitted analysis fixed k=2 by configuration, so the question was never
-tested. This sweeps k=2..8 and reports silhouette on the combined distance.
+The analysis cuts the dendrogram at two clusters. This script checks that choice
+and whether the six reported extrastriate subtypes appear at a finer cut. It
+sweeps k=2..8 and reports silhouette on the combined distance.
 """
 import numpy as np
 import pandas as pd

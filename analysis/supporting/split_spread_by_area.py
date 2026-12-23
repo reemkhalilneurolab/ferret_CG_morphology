@@ -34,6 +34,14 @@ def area_of(filename):
     return "V1-V2"
 
 
+if not SOURCE.is_dir():
+    raise SystemExit(
+        f"No Spread step-function figures at {SOURCE}.\n"
+        "They are not shipped with the repository. They are written by a "
+        "from-scratch run with PLOT_STEP_FUNCTION = True in config.py, e.g.\n"
+        "    NEUROTOPO_RUN=my_run python reproduce_paper.py descriptors\n"
+        "    NEUROTOPO_RUN=my_run python analysis/supporting/split_spread_by_area.py")
+
 counts = {}
 unmatched = []
 for area in EXPECTED:

@@ -1,0 +1,10 @@
+task,classifier,n,chance,balanced_accuracy,permutation_null_mean,p
+two tiers,descriptors: LDA on 7 per-neuron medians,117,0.5,0.9217910447761193,0.49859172605441265,0.001
+two tiers,descriptors: 5-nearest-neighbour on the combined distance,117,0.5,0.9492835820895522,0.4980438647602827,0.001
+two tiers,morphometrics: LDA on 40 variables,117,0.5,0.9890000000000001,0.4960411904441755,0.001
+four groups,descriptors: LDA on 7 per-neuron medians,117,0.25,0.4732649253731343,0.2504224373627359,0.001
+four groups,descriptors: 5-nearest-neighbour on the combined distance,117,0.25,0.49626865671641784,0.2492248778629376,0.001
+four groups,morphometrics: LDA on 40 variables,117,0.25,0.68625,0.2520804386476028,0.001
+three extrastriate areas,descriptors: LDA on 7 per-neuron medians,50,0.3333333333333333,0.3716666666666667,0.3344678011344678,0.291
+three extrastriate areas,descriptors: 5-nearest-neighbour on the combined distance,50,0.3333333333333333,0.3683333333333333,0.33435935935935934,0.284
+three extrastriate areas,morphometrics: LDA on 40 variables,50,0.3333333333333333,0.58,0.3380296963630297,0.003

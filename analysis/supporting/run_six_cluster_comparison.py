@@ -17,7 +17,7 @@ from sklearn.decomposition import PCA
 from sklearn.metrics import adjusted_rand_score, silhouette_score
 from sklearn.preprocessing import StandardScaler
 
-from _common import REPO, RUN
+from _common import REPO, RUN, load_classes
 
 OUT = RUN / "plots" / "adusei_six_cluster_corrected"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -33,7 +33,9 @@ def canonical(series):
             .str.replace("-", "_", regex=False))
 
 
-meta = pd.read_csv(RUN / "neuron_class_df.csv")
+# load_classes() derives the area from the filename; neuron_class_df.csv itself
+# carries no area column.
+meta = load_classes().reset_index()
 meta["neuron_name"] = meta["neuron_name"].astype(str).str.replace(".CNG", "", regex=False)
 extrastriate = meta[meta["area"].isin(["PMLS", "PLLS", "21A"])]
 wanted = set(extrastriate["neuron_name"])
